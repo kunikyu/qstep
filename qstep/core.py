@@ -187,7 +187,7 @@ def _to_sympy_param(param) -> sp.Expr:
         return expr.subs(subs_map)
     return sp.sympify(param)
 
-class SymbolicSimulator:
+class QStep:
     def __init__(self, qc, initial_state=None):
         self.qc = qc
         self.num_qubits = qc.num_qubits

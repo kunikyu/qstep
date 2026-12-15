@@ -1,5 +1,5 @@
-from .simulator import (
-    SymbolicSimulator,
+from .core import (
+    QStep,
     ShowOption,
     DIRAC,
     MATRIX,
@@ -9,11 +9,8 @@ from .simulator import (
     ALL,
 )
 
-QStep = SymbolicSimulator
-
 __all__ = [
     "QStep",
-    "SymbolicSimulator",
     "ShowOption",
     "DIRAC",
     "MATRIX",
