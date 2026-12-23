@@ -334,7 +334,11 @@ class QStep:
         )
 
     def state_latex(self) -> str:
-        return sp.latex(self.current_state.applyfunc(_simp), fold_short_frac=True)
+        return state_to_dirac_latex(
+            self.current_state.applyfunc(_simp),
+            self.num_qubits,
+            wrap_parens=False
+        )
 
     def _simulate(self):
         gate_infos = self._extract_gate_info(self.qc)

@@ -10,7 +10,7 @@ def _format_gate_symbol(info: dict) -> str:
         return f"R_{axis}({sp.latex(p_sym)})"
     return name.upper()
 
-def state_to_dirac_latex(state_matrix: sp.Matrix, num_qubits: int) -> str:
+def state_to_dirac_latex(state_matrix: sp.Matrix, num_qubits: int, wrap_parens: bool = True) -> str:
     """状態ベクトルをブラケット記法の和に変換する"""
     terms = []
     for i in range(2**num_qubits):
@@ -28,10 +28,10 @@ def state_to_dirac_latex(state_matrix: sp.Matrix, num_qubits: int) -> str:
 
     if not terms:
         return "0"
-        
+
     result = " + ".join(terms).replace("+ -", "- ")
-    
-    if len(terms) > 1:
+
+    if wrap_parens and len(terms) > 1:
         return f"\\left( {result} \\right)"
     return result
 
