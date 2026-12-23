@@ -6,9 +6,9 @@
 ## 主な特徴
 
 - **手計算レベルの途中式展開**: 各ゲート適用時の「演算子 × 入力状態 = 途中展開 = 出力状態」を LaTeX 形式で自動生成する。
-- **記号パラメータ対応**: Qiskit の `Parameter` / `ParameterExpression` を含んだまま、状態ベクトル・観測確率・合成ユニタリ行列を厳密な数式として計算できる。
+- **記号パラメータ対応**: Qiskit の `Parameter` / `ParameterExpression` を含んだまま、状態ベクトル・観測確率・累積ユニタリ行列を厳密な数式として計算できる。
 - **任意の初期状態指定**: 文字列（`"10"`, `"+0"`）、リスト、SymPy 行列で初期状態を柔軟に設定できる。
-- **Jupyter / Google Colab 最適化**: `sim.show()` により、各ステップの数式・個別量子ビット状態・観測確率を Markdown と LaTeX で見やすく描画する。
+- **Jupyter / Google Colab 最適化**: `sim.show()` により、各ステップの数式・各量子ビットの局所状態・観測確率を Markdown と LaTeX で見やすく描画する。
 
 ## インストール
 
@@ -43,8 +43,8 @@ sim = QStep(qc)
 # デフォルト表示（全ステップ、ディラック記法の途中式のみ）
 sim.show()
 
-# Step 2 のみ、ディラック記法・行列計算・個別状態・観測確率をすべて表示
-sim.show(2, ALL)
+# Step 2 のみ、ディラック記法・行列計算・局所状態・観測確率をすべて表示
+sim.show(ALL, step=2)
 ```
 
 ### 2. 記号パラメータと任意の初期状態
@@ -63,7 +63,7 @@ qc.cx(0, 1)
 sim = QStep(qc, initial_state="+0")
 sim.show(WITH_PROBS)
 
-# 合成ユニタリ行列の取得
+# 累積ユニタリ行列の取得
 U = sim.get_unitary()
 ```
 

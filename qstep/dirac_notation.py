@@ -139,7 +139,10 @@ def intermediate_dirac_latex(info: dict, old_state: sp.Matrix, num_qubits: int) 
         for op_term in op_terms:
             combined = []
             for o, k in zip(op_term, state_kets):
-                combined.append(f"{o}{k}")
+                if o.endswith("|") and k.startswith("|"):
+                    combined.append(f"{o}{k[1:]}")
+                else:
+                    combined.append(f"{o}{k}")
             distributed_op_terms.append(" \\otimes ".join(combined))
             
         # 項が複数(CXなど)の場合は括弧でまとめる

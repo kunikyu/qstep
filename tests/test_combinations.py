@@ -3,11 +3,14 @@ import sympy as sp
 from qiskit import QuantumCircuit
 from qiskit.circuit import Parameter
 from qiskit.circuit.library import CCZGate, ZGate
+import numpy as np
+from qiskit.quantum_info import Statevector
 
 from qstep import QStep
 
 
-def verify_all_getters(sim: QStep, expected_steps: int, has_symbol: bool = False):
+def verify_all_getters(sim: QStep, expected_steps: int, has_symbol: bool = False, check_qiskit: bool = True,
+):
     """すべての取得系メソッド(全14種)を呼び出し、戻り値の整合性を検証する"""
     num_qubits = sim.get_quantum_circuit().num_qubits
     dim = 2 ** num_qubits
@@ -87,6 +90,26 @@ def verify_all_getters(sim: QStep, expected_steps: int, has_symbol: bool = False
 
     latex_str = sim.state_latex()
     assert isinstance(latex_str, str) and len(latex_str) > 0
+
+    # 4. Qiskit Statevector との独立比較
+    if check_qiskit:
+        qc_clean = sim.get_quantum_circuit().remove_final_measurements(inplace=False)
+        param_values = {p: 0.7 for p in qc_clean.parameters}
+        if param_values:
+            qc_clean = qc_clean.assign_parameters(param_values)
+
+        init_vec = np.array([complex(x.evalf()) for x in state_0], dtype=complex)
+        expected = Statevector(init_vec).evolve(qc_clean).data
+
+        final_eval = final_state
+        if param_values:
+            subs_map = {sp.Symbol(p.name, real=True): val for p, val in param_values.items()}
+            final_eval = final_eval.subs(subs_map)
+        actual = np.array([complex(x.evalf()) for x in final_eval], dtype=complex)
+
+        assert np.allclose(actual, expected, atol=1e-9), (
+            f"Qiskit Statevector との不一致:\nactual={actual}\nexpected={expected}"
+        )
 
 
 def build_circuit(gate_type: str, param_type: str):
@@ -184,7 +207,7 @@ def test_all_6_lifecycle_patterns():
     # 2. 外部 qc 更新・update() 前の参照（古い結果を維持）
     u_before = sim.get_unitary()
     qc.cx(0, 1)  # 外部からゲート追加
-    verify_all_getters(sim, expected_steps=1)
+    verify_all_getters(sim, expected_steps=1, check_qiskit=False)
     assert sim.get_unitary() == u_before
     print("  [2/6] 外部 qc 更新・update() 前の参照 -> OK")
 
